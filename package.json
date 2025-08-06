@@ -1,0 +1,39 @@
+{
+  "name": "testforksg",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "npm run build -ws",
+    "start": "npm run start -ws",
+    "start:service": "npm run start -w @project/service",
+    "dev": "npm run dev -w @project/service",
+    "test": "jest"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RevengerNick/TestForKSG.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/RevengerNick/TestForKSG/issues"
+  },
+  "homepage": "https://github.com/RevengerNick/TestForKSG#readme",
+  "description": "",
+  "devDependencies": {
+    "@testcontainers/nats": "^11.5.1",
+    "@testcontainers/postgresql": "^11.5.1",
+    "@types/jest": "^30.0.0",
+    "@types/pg": "^8.15.5",
+    "jest": "^30.0.5",
+    "ts-jest": "^29.4.1",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.9.2"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
+}

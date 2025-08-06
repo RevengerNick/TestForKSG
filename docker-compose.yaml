@@ -1,0 +1,50 @@
+services:
+  # Сервис для базы данных PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      # Эти переменные будут использоваться и сервисом, и для прямого подключения
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: permissions_db
+    ports:
+      # Публикуем порт для удобства отладки через DBeaver/pgAdmin
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  # Сервис для NATS
+  nats:
+    image: nats:latest
+    restart: always
+    # Запускаем сервер с включенной поддержкой JetStream (для KV)
+    command: "-js"
+    ports:
+      # Публикуем порт для подключения nats CLI и нашего сервиса при локальной разработке
+      - "4222:4222"
+
+  # Наш микросервис прав
+  permissions-service:
+    # Собираем образ из Dockerfile, который мы создали
+    build:
+      context: . # Контекст сборки - корень проекта
+      dockerfile: ./packages/service/Dockerfile
+    restart: always
+    # Запускаем наш сервис только после того, как БД и NATS будут запущены
+    depends_on:
+      - postgres
+      - nats
+    # Передаем переменные окружения внутрь контейнера
+    environment:
+      # Указываем, как найти другие сервисы внутри Docker-сети
+      PGHOST: postgres
+      PGPORT: 5432
+      PGUSER: user
+      PGPASSWORD: password
+      PGDATABASE: permissions_db
+      NATS_URL: "nats://nats:4222"
+
+# Определяем том для персистентного хранения данных Postgres
+volumes:
+  pg_data:
